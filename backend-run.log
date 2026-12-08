@@ -1,0 +1,241 @@
+[INFO] Scanning for projects...
+[INFO] 
+[INFO] ------------------------< com.vueshop:vueshop >-------------------------
+[INFO] Building vueshop 0.0.1-SNAPSHOT
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] >>> spring-boot-maven-plugin:3.5.14:run (default-cli) > test-compile @ vueshop >>>
+[INFO] 
+[INFO] --- maven-resources-plugin:3.3.1:resources (default-resources) @ vueshop ---
+[INFO] Copying 1 resource from src\main\resources to target\classes
+[INFO] Copying 0 resource from src\main\resources to target\classes
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.14.1:compile (default-compile) @ vueshop ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- maven-resources-plugin:3.3.1:testResources (default-testResources) @ vueshop ---
+[INFO] skip non existing resourceDirectory C:\Users\Laixihong\Desktop\作业\web后端\web java\src\test\resources
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.14.1:testCompile (default-testCompile) @ vueshop ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] <<< spring-boot-maven-plugin:3.5.14:run (default-cli) < test-compile @ vueshop <<<
+[INFO] 
+[INFO] 
+[INFO] --- spring-boot-maven-plugin:3.5.14:run (default-cli) @ vueshop ---
+[INFO] Attaching agents: []
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::               (v3.5.14)
+
+2026-12-08T19:15:42.423+08:00  INFO 88836 --- [vueshop] [           main] com.vueshop.VueshopApplication           : Starting VueshopApplication using Java 17.0.2 with PID 88836 (C:\Users\Laixihong\Desktop\作业\web后端\web java\target\classes started by Laixihong in C:\Users\Laixihong\Desktop\作业\web后端\web java)
+2026-12-08T19:15:42.425+08:00 DEBUG 88836 --- [vueshop] [           main] com.vueshop.VueshopApplication           : Running with Spring Boot v3.5.14, Spring v6.2.18
+2026-12-08T19:15:42.426+08:00  INFO 88836 --- [vueshop] [           main] com.vueshop.VueshopApplication           : No active profile set, falling back to 1 default profile: "default"
+2026-12-08T19:15:42.988+08:00  INFO 88836 --- [vueshop] [           main] .s.d.r.c.RepositoryConfigurationDelegate : Multiple Spring Data modules found, entering strict repository configuration mode
+2026-12-08T19:15:42.990+08:00  INFO 88836 --- [vueshop] [           main] .s.d.r.c.RepositoryConfigurationDelegate : Bootstrapping Spring Data Redis repositories in DEFAULT mode.
+2026-12-08T19:15:43.021+08:00  INFO 88836 --- [vueshop] [           main] .s.d.r.c.RepositoryConfigurationDelegate : Finished Spring Data repository scanning in 18 ms. Found 0 Redis repository interfaces.
+2026-12-08T19:15:43.542+08:00  INFO 88836 --- [vueshop] [           main] o.s.b.w.embedded.tomcat.TomcatWebServer  : Tomcat initialized with port 8081 (http)
+2026-12-08T19:15:43.555+08:00  INFO 88836 --- [vueshop] [           main] o.apache.catalina.core.StandardService   : Starting service [Tomcat]
+2026-12-08T19:15:43.555+08:00  INFO 88836 --- [vueshop] [           main] o.apache.catalina.core.StandardEngine    : Starting Servlet engine: [Apache Tomcat/10.1.54]
+2026-12-08T19:15:43.603+08:00  INFO 88836 --- [vueshop] [           main] o.a.c.c.C.[Tomcat].[localhost].[/api]    : Initializing Spring embedded WebApplicationContext
+2026-12-08T19:15:43.604+08:00  INFO 88836 --- [vueshop] [           main] w.s.c.ServletWebServerApplicationContext : Root WebApplicationContext: initialization completed in 1144 ms
+2026-12-08T19:15:43.643+08:00 DEBUG 88836 --- [vueshop] [           main] c.v.config.JwtAuthenticationFilter       : Filter 'jwtAuthenticationFilter' configured for use
+Logging initialized using 'class org.apache.ibatis.logging.stdout.StdOutImpl' adapter.
+Get /172.31.0.1 network interface 
+Get network interface info: name:eth13 (Hyper-V Virtual Ethernet Adapter)
+Initialization Sequence datacenterId:2 workerId:9
+2026-12-08T19:15:44.881+08:00  INFO 88836 --- [vueshop] [           main] o.s.b.w.embedded.tomcat.TomcatWebServer  : Tomcat started on port 8081 (http) with context path '/api'
+2026-12-08T19:15:44.888+08:00  INFO 88836 --- [vueshop] [           main] com.vueshop.VueshopApplication           : Started VueshopApplication in 2.817 seconds (process running for 3.135)
+2026-12-08T19:16:02.706+08:00  INFO 88836 --- [vueshop] [nio-8081-exec-1] o.a.c.c.C.[Tomcat].[localhost].[/api]    : Initializing Spring DispatcherServlet 'dispatcherServlet'
+2026-12-08T19:16:02.706+08:00  INFO 88836 --- [vueshop] [nio-8081-exec-1] o.s.web.servlet.DispatcherServlet        : Initializing Servlet 'dispatcherServlet'
+2026-12-08T19:16:02.706+08:00  INFO 88836 --- [vueshop] [nio-8081-exec-1] o.s.web.servlet.DispatcherServlet        : Completed initialization in 0 ms
+2026-12-08T19:16:02.721+08:00  INFO 88836 --- [vueshop] [nio-8081-exec-1] c.v.config.JwtAuthenticationFilter       : Processing request: /cart/add
+2026-12-08T19:16:02.722+08:00  INFO 88836 --- [vueshop] [nio-8081-exec-1] c.v.config.JwtAuthenticationFilter       : Authorization header: Bearer eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJsYWl4aWhvbmciLCJpYXQiOjE3OTY3NTczNjMsImV4cCI6MTc5Njc2MDk2M30.cadWN3t5zPKsCnx2zvqkEDkRI1E8Kgzj6piM0ZT2mvk
+2026-12-08T19:16:02.722+08:00  INFO 88836 --- [vueshop] [nio-8081-exec-1] c.v.config.JwtAuthenticationFilter       : Extracted token: eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJsYWl4aWhvbmciLCJpYXQiOjE3OTY3NTczNjMsImV4cCI6MTc5Njc2MDk2M30.cadWN3t5zPKsCnx2zvqkEDkRI1E8Kgzj6piM0ZT2mvk
+2026-12-08T19:16:02.815+08:00  INFO 88836 --- [vueshop] [nio-8081-exec-1] c.v.config.JwtAuthenticationFilter       : Valid token for user: laixihong
+2026-12-08T19:16:02.815+08:00  INFO 88836 --- [vueshop] [nio-8081-exec-1] c.v.config.JwtAuthenticationFilter       : Authentication set for user: laixihong
+2026-12-08T19:16:02.816+08:00  INFO 88836 --- [vueshop] [nio-8081-exec-1] c.v.config.JwtAuthenticationFilter       : Request authenticated successfully
+Creating a new SqlSession
+SqlSession [org.apache.ibatis.session.defaults.DefaultSqlSession@c12c15e] was not registered for synchronization because synchronization is not active
+2026-12-08T19:16:02.962+08:00  INFO 88836 --- [vueshop] [nio-8081-exec-1] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Starting...
+2026-12-08T19:16:03.106+08:00  INFO 88836 --- [vueshop] [nio-8081-exec-1] com.zaxxer.hikari.pool.HikariPool        : HikariPool-1 - Added connection com.mysql.cj.jdbc.ConnectionImpl@35bcaebc
+2026-12-08T19:16:03.107+08:00  INFO 88836 --- [vueshop] [nio-8081-exec-1] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Start completed.
+JDBC Connection [HikariProxyConnection@1800435105 wrapping com.mysql.cj.jdbc.ConnectionImpl@35bcaebc] will not be managed by Spring
+==>  Preparing: SELECT user_id,username,password,phone,email,avatar,create_time FROM `user` WHERE (username = ?)
+==> Parameters: laixihong(String)
+<==    Columns: user_id, username, password, phone, email, avatar, create_time
+<==        Row: 1, laixihong, $2a$10$y8IvaAlGYONI7hbyyoOcbORmfdcv3vZ9FUtpuCnDUOOy4LZpFUQ92, 15917522542, 3390961635@qq.com, default.avatar.png, 2026-11-04 16:20:31
+<==      Total: 1
+Closing non transactional SqlSession [org.apache.ibatis.session.defaults.DefaultSqlSession@c12c15e]
+Creating a new SqlSession
+Registering transaction synchronization for SqlSession [org.apache.ibatis.session.defaults.DefaultSqlSession@322fb4a4]
+JDBC Connection [HikariProxyConnection@524548449 wrapping com.mysql.cj.jdbc.ConnectionImpl@35bcaebc] will be managed by Spring
+==>  Preparing: SELECT product_id,product_name,description,price,stock,category_id,status,create_time,update_time,image_url,detail_images,specifications FROM product WHERE product_id=?
+==> Parameters: 3(Long)
+<==    Columns: product_id, product_name, description, price, stock, category_id, status, create_time, update_time, image_url, detail_images, specifications
+<==        Row: 3, Y69 全面屏手机, <<BLOB>>, 2500.00, 100, 1, 1, 2026-11-04 15:50:23, 2026-11-25 15:50:22, /uploads/images/c3eb9c7e-d9f7-46dd-a112-385eca390460.jpg, <<BLOB>>, <<BLOB>>
+<==      Total: 1
+Releasing transactional SqlSession [org.apache.ibatis.session.defaults.DefaultSqlSession@322fb4a4]
+Fetched SqlSession [org.apache.ibatis.session.defaults.DefaultSqlSession@322fb4a4] from current transaction
+==>  Preparing: SELECT cart_item_id,user_id,product_id,quantity,is_selected,create_time,update_time FROM cart WHERE (user_id = ? AND product_id = ?)
+==> Parameters: 1(Long), 3(Long)
+<==      Total: 0
+Releasing transactional SqlSession [org.apache.ibatis.session.defaults.DefaultSqlSession@322fb4a4]
+Fetched SqlSession [org.apache.ibatis.session.defaults.DefaultSqlSession@322fb4a4] from current transaction
+==>  Preparing: INSERT INTO cart ( user_id, product_id, quantity, is_selected, create_time, update_time ) VALUES ( ?, ?, ?, ?, ?, ? )
+==> Parameters: 1(Long), 3(Long), 1(Integer), true(Boolean), 2026-12-08T19:16:03.258822(LocalDateTime), 2026-12-08T19:16:03.258822(LocalDateTime)
+<==    Updates: 1
+Releasing transactional SqlSession [org.apache.ibatis.session.defaults.DefaultSqlSession@322fb4a4]
+Transaction synchronization committing SqlSession [org.apache.ibatis.session.defaults.DefaultSqlSession@322fb4a4]
+Transaction synchronization deregistering SqlSession [org.apache.ibatis.session.defaults.DefaultSqlSession@322fb4a4]
+Transaction synchronization closing SqlSession [org.apache.ibatis.session.defaults.DefaultSqlSession@322fb4a4]
+2026-12-08T19:16:03.317+08:00  INFO 88836 --- [vueshop] [nio-8081-exec-3] c.v.config.JwtAuthenticationFilter       : Processing request: /cart/count
+2026-12-08T19:16:03.317+08:00  INFO 88836 --- [vueshop] [nio-8081-exec-3] c.v.config.JwtAuthenticationFilter       : Authorization header: Bearer eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJsYWl4aWhvbmciLCJpYXQiOjE3OTY3NTczNjMsImV4cCI6MTc5Njc2MDk2M30.cadWN3t5zPKsCnx2zvqkEDkRI1E8Kgzj6piM0ZT2mvk
+2026-12-08T19:16:03.317+08:00  INFO 88836 --- [vueshop] [nio-8081-exec-3] c.v.config.JwtAuthenticationFilter       : Extracted token: eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJsYWl4aWhvbmciLCJpYXQiOjE3OTY3NTczNjMsImV4cCI6MTc5Njc2MDk2M30.cadWN3t5zPKsCnx2zvqkEDkRI1E8Kgzj6piM0ZT2mvk
+2026-12-08T19:16:03.318+08:00  INFO 88836 --- [vueshop] [nio-8081-exec-3] c.v.config.JwtAuthenticationFilter       : Valid token for user: laixihong
+2026-12-08T19:16:03.318+08:00  INFO 88836 --- [vueshop] [nio-8081-exec-3] c.v.config.JwtAuthenticationFilter       : Authentication set for user: laixihong
+2026-12-08T19:16:03.318+08:00  INFO 88836 --- [vueshop] [nio-8081-exec-3] c.v.config.JwtAuthenticationFilter       : Request authenticated successfully
+Creating a new SqlSession
+SqlSession [org.apache.ibatis.session.defaults.DefaultSqlSession@41ab294b] was not registered for synchronization because synchronization is not active
+JDBC Connection [HikariProxyConnection@1332535054 wrapping com.mysql.cj.jdbc.ConnectionImpl@35bcaebc] will not be managed by Spring
+==>  Preparing: SELECT user_id,username,password,phone,email,avatar,create_time FROM `user` WHERE (username = ?)
+==> Parameters: laixihong(String)
+<==    Columns: user_id, username, password, phone, email, avatar, create_time
+<==        Row: 1, laixihong, $2a$10$y8IvaAlGYONI7hbyyoOcbORmfdcv3vZ9FUtpuCnDUOOy4LZpFUQ92, 15917522542, 3390961635@qq.com, default.avatar.png, 2026-11-04 16:20:31
+<==      Total: 1
+Closing non transactional SqlSession [org.apache.ibatis.session.defaults.DefaultSqlSession@41ab294b]
+Creating a new SqlSession
+SqlSession [org.apache.ibatis.session.defaults.DefaultSqlSession@e51d535] was not registered for synchronization because synchronization is not active
+JDBC Connection [HikariProxyConnection@380130501 wrapping com.mysql.cj.jdbc.ConnectionImpl@35bcaebc] will not be managed by Spring
+==>  Preparing: SELECT COUNT( * ) AS total FROM cart WHERE (user_id = ?)
+==> Parameters: 1(Long)
+<==    Columns: total
+<==        Row: 1
+<==      Total: 1
+Closing non transactional SqlSession [org.apache.ibatis.session.defaults.DefaultSqlSession@e51d535]
+2026-12-08T19:16:03.334+08:00  INFO 88836 --- [vueshop] [nio-8081-exec-5] c.v.config.JwtAuthenticationFilter       : Processing request: /cart/list
+2026-12-08T19:16:03.334+08:00  INFO 88836 --- [vueshop] [nio-8081-exec-5] c.v.config.JwtAuthenticationFilter       : Authorization header: Bearer eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJsYWl4aWhvbmciLCJpYXQiOjE3OTY3NTczNjMsImV4cCI6MTc5Njc2MDk2M30.cadWN3t5zPKsCnx2zvqkEDkRI1E8Kgzj6piM0ZT2mvk
+2026-12-08T19:16:03.334+08:00  INFO 88836 --- [vueshop] [nio-8081-exec-5] c.v.config.JwtAuthenticationFilter       : Extracted token: eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJsYWl4aWhvbmciLCJpYXQiOjE3OTY3NTczNjMsImV4cCI6MTc5Njc2MDk2M30.cadWN3t5zPKsCnx2zvqkEDkRI1E8Kgzj6piM0ZT2mvk
+2026-12-08T19:16:03.335+08:00  INFO 88836 --- [vueshop] [nio-8081-exec-5] c.v.config.JwtAuthenticationFilter       : Valid token for user: laixihong
+2026-12-08T19:16:03.335+08:00  INFO 88836 --- [vueshop] [nio-8081-exec-5] c.v.config.JwtAuthenticationFilter       : Authentication set for user: laixihong
+2026-12-08T19:16:03.335+08:00  INFO 88836 --- [vueshop] [nio-8081-exec-5] c.v.config.JwtAuthenticationFilter       : Request authenticated successfully
+Creating a new SqlSession
+SqlSession [org.apache.ibatis.session.defaults.DefaultSqlSession@f18e634] was not registered for synchronization because synchronization is not active
+JDBC Connection [HikariProxyConnection@1243244979 wrapping com.mysql.cj.jdbc.ConnectionImpl@35bcaebc] will not be managed by Spring
+==>  Preparing: SELECT user_id,username,password,phone,email,avatar,create_time FROM `user` WHERE (username = ?)
+==> Parameters: laixihong(String)
+<==    Columns: user_id, username, password, phone, email, avatar, create_time
+<==        Row: 1, laixihong, $2a$10$y8IvaAlGYONI7hbyyoOcbORmfdcv3vZ9FUtpuCnDUOOy4LZpFUQ92, 15917522542, 3390961635@qq.com, default.avatar.png, 2026-11-04 16:20:31
+<==      Total: 1
+Closing non transactional SqlSession [org.apache.ibatis.session.defaults.DefaultSqlSession@f18e634]
+Creating a new SqlSession
+SqlSession [org.apache.ibatis.session.defaults.DefaultSqlSession@28ffb9e5] was not registered for synchronization because synchronization is not active
+JDBC Connection [HikariProxyConnection@166371884 wrapping com.mysql.cj.jdbc.ConnectionImpl@35bcaebc] will not be managed by Spring
+==>  Preparing: SELECT cart_item_id,user_id,product_id,quantity,is_selected,create_time,update_time FROM cart WHERE (user_id = ?) ORDER BY create_time DESC
+==> Parameters: 1(Long)
+<==    Columns: cart_item_id, user_id, product_id, quantity, is_selected, create_time, update_time
+<==        Row: 4, 1, 3, 1, 1, 2026-12-08 19:16:03, 2026-12-08 19:16:03
+<==      Total: 1
+Closing non transactional SqlSession [org.apache.ibatis.session.defaults.DefaultSqlSession@28ffb9e5]
+Creating a new SqlSession
+SqlSession [org.apache.ibatis.session.defaults.DefaultSqlSession@6adfaf75] was not registered for synchronization because synchronization is not active
+JDBC Connection [HikariProxyConnection@281217273 wrapping com.mysql.cj.jdbc.ConnectionImpl@35bcaebc] will not be managed by Spring
+==>  Preparing: SELECT product_id,product_name,description,price,stock,category_id,status,create_time,update_time,image_url,detail_images,specifications FROM product WHERE product_id=?
+==> Parameters: 3(Long)
+<==    Columns: product_id, product_name, description, price, stock, category_id, status, create_time, update_time, image_url, detail_images, specifications
+<==        Row: 3, Y69 全面屏手机, <<BLOB>>, 2500.00, 100, 1, 1, 2026-11-04 15:50:23, 2026-11-25 15:50:22, /uploads/images/c3eb9c7e-d9f7-46dd-a112-385eca390460.jpg, <<BLOB>>, <<BLOB>>
+<==      Total: 1
+Closing non transactional SqlSession [org.apache.ibatis.session.defaults.DefaultSqlSession@6adfaf75]
+2026-12-08T19:16:03.357+08:00  INFO 88836 --- [vueshop] [nio-8081-exec-6] c.v.config.JwtAuthenticationFilter       : Processing request: /cart/clear
+2026-12-08T19:16:03.357+08:00  INFO 88836 --- [vueshop] [nio-8081-exec-6] c.v.config.JwtAuthenticationFilter       : Authorization header: Bearer eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJsYWl4aWhvbmciLCJpYXQiOjE3OTY3NTczNjMsImV4cCI6MTc5Njc2MDk2M30.cadWN3t5zPKsCnx2zvqkEDkRI1E8Kgzj6piM0ZT2mvk
+2026-12-08T19:16:03.357+08:00  INFO 88836 --- [vueshop] [nio-8081-exec-6] c.v.config.JwtAuthenticationFilter       : Extracted token: eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJsYWl4aWhvbmciLCJpYXQiOjE3OTY3NTczNjMsImV4cCI6MTc5Njc2MDk2M30.cadWN3t5zPKsCnx2zvqkEDkRI1E8Kgzj6piM0ZT2mvk
+2026-12-08T19:16:03.358+08:00  INFO 88836 --- [vueshop] [nio-8081-exec-6] c.v.config.JwtAuthenticationFilter       : Valid token for user: laixihong
+2026-12-08T19:16:03.358+08:00  INFO 88836 --- [vueshop] [nio-8081-exec-6] c.v.config.JwtAuthenticationFilter       : Authentication set for user: laixihong
+2026-12-08T19:16:03.358+08:00  INFO 88836 --- [vueshop] [nio-8081-exec-6] c.v.config.JwtAuthenticationFilter       : Request authenticated successfully
+Creating a new SqlSession
+SqlSession [org.apache.ibatis.session.defaults.DefaultSqlSession@e6d6c38] was not registered for synchronization because synchronization is not active
+JDBC Connection [HikariProxyConnection@11178885 wrapping com.mysql.cj.jdbc.ConnectionImpl@35bcaebc] will not be managed by Spring
+==>  Preparing: SELECT user_id,username,password,phone,email,avatar,create_time FROM `user` WHERE (username = ?)
+==> Parameters: laixihong(String)
+<==    Columns: user_id, username, password, phone, email, avatar, create_time
+<==        Row: 1, laixihong, $2a$10$y8IvaAlGYONI7hbyyoOcbORmfdcv3vZ9FUtpuCnDUOOy4LZpFUQ92, 15917522542, 3390961635@qq.com, default.avatar.png, 2026-11-04 16:20:31
+<==      Total: 1
+Closing non transactional SqlSession [org.apache.ibatis.session.defaults.DefaultSqlSession@e6d6c38]
+Creating a new SqlSession
+Registering transaction synchronization for SqlSession [org.apache.ibatis.session.defaults.DefaultSqlSession@6157d275]
+JDBC Connection [HikariProxyConnection@636894192 wrapping com.mysql.cj.jdbc.ConnectionImpl@35bcaebc] will be managed by Spring
+==>  Preparing: DELETE FROM cart WHERE (user_id = ?)
+==> Parameters: 1(Long)
+<==    Updates: 1
+Releasing transactional SqlSession [org.apache.ibatis.session.defaults.DefaultSqlSession@6157d275]
+Transaction synchronization committing SqlSession [org.apache.ibatis.session.defaults.DefaultSqlSession@6157d275]
+Transaction synchronization deregistering SqlSession [org.apache.ibatis.session.defaults.DefaultSqlSession@6157d275]
+Transaction synchronization closing SqlSession [org.apache.ibatis.session.defaults.DefaultSqlSession@6157d275]
+2026-12-08T19:16:17.731+08:00  INFO 88836 --- [vueshop] [nio-8081-exec-2] c.v.config.JwtAuthenticationFilter       : Processing request: /cart/add
+2026-12-08T19:16:17.731+08:00  INFO 88836 --- [vueshop] [nio-8081-exec-2] c.v.config.JwtAuthenticationFilter       : Authorization header: Bearer eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJsYWl4aWhvbmciLCJpYXQiOjE3OTY3NTczNzgsImV4cCI6MTc5Njc2MDk3OH0.edLT813dbzlgy4fPKfJ-em3aD70aC93q30t9g_v_8F4
+2026-12-08T19:16:17.731+08:00  INFO 88836 --- [vueshop] [nio-8081-exec-2] c.v.config.JwtAuthenticationFilter       : Extracted token: eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJsYWl4aWhvbmciLCJpYXQiOjE3OTY3NTczNzgsImV4cCI6MTc5Njc2MDk3OH0.edLT813dbzlgy4fPKfJ-em3aD70aC93q30t9g_v_8F4
+2026-12-08T19:16:17.733+08:00  INFO 88836 --- [vueshop] [nio-8081-exec-2] c.v.config.JwtAuthenticationFilter       : Valid token for user: laixihong
+2026-12-08T19:16:17.733+08:00  INFO 88836 --- [vueshop] [nio-8081-exec-2] c.v.config.JwtAuthenticationFilter       : Authentication set for user: laixihong
+2026-12-08T19:16:17.734+08:00  INFO 88836 --- [vueshop] [nio-8081-exec-2] c.v.config.JwtAuthenticationFilter       : Request authenticated successfully
+Creating a new SqlSession
+SqlSession [org.apache.ibatis.session.defaults.DefaultSqlSession@170839f1] was not registered for synchronization because synchronization is not active
+JDBC Connection [HikariProxyConnection@433050976 wrapping com.mysql.cj.jdbc.ConnectionImpl@35bcaebc] will not be managed by Spring
+==>  Preparing: SELECT user_id,username,password,phone,email,avatar,create_time FROM `user` WHERE (username = ?)
+==> Parameters: laixihong(String)
+<==    Columns: user_id, username, password, phone, email, avatar, create_time
+<==        Row: 1, laixihong, $2a$10$y8IvaAlGYONI7hbyyoOcbORmfdcv3vZ9FUtpuCnDUOOy4LZpFUQ92, 15917522542, 3390961635@qq.com, default.avatar.png, 2026-11-04 16:20:31
+<==      Total: 1
+Closing non transactional SqlSession [org.apache.ibatis.session.defaults.DefaultSqlSession@170839f1]
+Creating a new SqlSession
+Registering transaction synchronization for SqlSession [org.apache.ibatis.session.defaults.DefaultSqlSession@58f2df5b]
+JDBC Connection [HikariProxyConnection@1776288364 wrapping com.mysql.cj.jdbc.ConnectionImpl@35bcaebc] will be managed by Spring
+==>  Preparing: SELECT product_id,product_name,description,price,stock,category_id,status,create_time,update_time,image_url,detail_images,specifications FROM product WHERE product_id=?
+==> Parameters: 3(Long)
+<==    Columns: product_id, product_name, description, price, stock, category_id, status, create_time, update_time, image_url, detail_images, specifications
+<==        Row: 3, Y69 全面屏手机, <<BLOB>>, 2500.00, 100, 1, 1, 2026-11-04 15:50:23, 2026-11-25 15:50:22, /uploads/images/c3eb9c7e-d9f7-46dd-a112-385eca390460.jpg, <<BLOB>>, <<BLOB>>
+<==      Total: 1
+Releasing transactional SqlSession [org.apache.ibatis.session.defaults.DefaultSqlSession@58f2df5b]
+Fetched SqlSession [org.apache.ibatis.session.defaults.DefaultSqlSession@58f2df5b] from current transaction
+==>  Preparing: SELECT cart_item_id,user_id,product_id,quantity,is_selected,create_time,update_time FROM cart WHERE (user_id = ? AND product_id = ?)
+==> Parameters: 1(Long), 3(Long)
+<==      Total: 0
+Releasing transactional SqlSession [org.apache.ibatis.session.defaults.DefaultSqlSession@58f2df5b]
+Fetched SqlSession [org.apache.ibatis.session.defaults.DefaultSqlSession@58f2df5b] from current transaction
+==>  Preparing: INSERT INTO cart ( user_id, product_id, quantity, is_selected, create_time, update_time ) VALUES ( ?, ?, ?, ?, ?, ? )
+==> Parameters: 1(Long), 3(Long), 1(Integer), true(Boolean), 2026-12-08T19:16:17.748848300(LocalDateTime), 2026-12-08T19:16:17.748848300(LocalDateTime)
+<==    Updates: 1
+Releasing transactional SqlSession [org.apache.ibatis.session.defaults.DefaultSqlSession@58f2df5b]
+Transaction synchronization committing SqlSession [org.apache.ibatis.session.defaults.DefaultSqlSession@58f2df5b]
+Transaction synchronization deregistering SqlSession [org.apache.ibatis.session.defaults.DefaultSqlSession@58f2df5b]
+Transaction synchronization closing SqlSession [org.apache.ibatis.session.defaults.DefaultSqlSession@58f2df5b]
+2026-12-08T19:16:26.913+08:00  INFO 88836 --- [vueshop] [nio-8081-exec-9] c.v.config.JwtAuthenticationFilter       : Processing request: /cart/clear
+2026-12-08T19:16:26.914+08:00  INFO 88836 --- [vueshop] [nio-8081-exec-9] c.v.config.JwtAuthenticationFilter       : Authorization header: Bearer eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJsYWl4aWhvbmciLCJpYXQiOjE3OTY3NTczODcsImV4cCI6MTc5Njc2MDk4N30.8QnhkwXci8EQ9ZiB4NUVTU4tJSd7M4w9oFvlI9GVJXw
+2026-12-08T19:16:26.914+08:00  INFO 88836 --- [vueshop] [nio-8081-exec-9] c.v.config.JwtAuthenticationFilter       : Extracted token: eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJsYWl4aWhvbmciLCJpYXQiOjE3OTY3NTczODcsImV4cCI6MTc5Njc2MDk4N30.8QnhkwXci8EQ9ZiB4NUVTU4tJSd7M4w9oFvlI9GVJXw
+2026-12-08T19:16:26.915+08:00  INFO 88836 --- [vueshop] [nio-8081-exec-9] c.v.config.JwtAuthenticationFilter       : Valid token for user: laixihong
+2026-12-08T19:16:26.916+08:00  INFO 88836 --- [vueshop] [nio-8081-exec-9] c.v.config.JwtAuthenticationFilter       : Authentication set for user: laixihong
+2026-12-08T19:16:26.916+08:00  INFO 88836 --- [vueshop] [nio-8081-exec-9] c.v.config.JwtAuthenticationFilter       : Request authenticated successfully
+Creating a new SqlSession
+SqlSession [org.apache.ibatis.session.defaults.DefaultSqlSession@5dd14ea6] was not registered for synchronization because synchronization is not active
+JDBC Connection [HikariProxyConnection@304853335 wrapping com.mysql.cj.jdbc.ConnectionImpl@35bcaebc] will not be managed by Spring
+==>  Preparing: SELECT user_id,username,password,phone,email,avatar,create_time FROM `user` WHERE (username = ?)
+==> Parameters: laixihong(String)
+<==    Columns: user_id, username, password, phone, email, avatar, create_time
+<==        Row: 1, laixihong, $2a$10$y8IvaAlGYONI7hbyyoOcbORmfdcv3vZ9FUtpuCnDUOOy4LZpFUQ92, 15917522542, 3390961635@qq.com, default.avatar.png, 2026-11-04 16:20:31
+<==      Total: 1
+Closing non transactional SqlSession [org.apache.ibatis.session.defaults.DefaultSqlSession@5dd14ea6]
+Creating a new SqlSession
+Registering transaction synchronization for SqlSession [org.apache.ibatis.session.defaults.DefaultSqlSession@ef350b9]
+JDBC Connection [HikariProxyConnection@1978313902 wrapping com.mysql.cj.jdbc.ConnectionImpl@35bcaebc] will be managed by Spring
+==>  Preparing: DELETE FROM cart WHERE (user_id = ?)
+==> Parameters: 1(Long)
+<==    Updates: 1
+Releasing transactional SqlSession [org.apache.ibatis.session.defaults.DefaultSqlSession@ef350b9]
+Transaction synchronization committing SqlSession [org.apache.ibatis.session.defaults.DefaultSqlSession@ef350b9]
+Transaction synchronization deregistering SqlSession [org.apache.ibatis.session.defaults.DefaultSqlSession@ef350b9]
+Transaction synchronization closing SqlSession [org.apache.ibatis.session.defaults.DefaultSqlSession@ef350b9]

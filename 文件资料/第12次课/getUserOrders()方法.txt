@@ -1,0 +1,22 @@
+    @Override
+    public Page<OrderDTO> getUserOrders(Page<Order> page, Long userId, String status) {
+        LambdaQueryWrapper<Order> queryWrapper = new LambdaQueryWrapper<>();
+        queryWrapper.eq(Order::getUserId, userId);
+        if (status != null && !status.isEmpty()) {
+            queryWrapper.eq(Order::getStatus, status);
+        }
+        queryWrapper.orderByDesc(Order::getCreateTime);
+        Page<Order> orderPage = orderMapper.selectPage(page, queryWrapper);
+        Page<OrderDTO> dtoPage = new Page<>();
+        BeanUtils.copyProperties(orderPage, dtoPage);
+        List<OrderDTO> dtoList = orderPage.getRecords().stream().map(order -> {
+            Address address = addressService.getById(order.getAddressId());
+            LambdaQueryWrapper<OrderItem> itemQuery = new LambdaQueryWrapper<>();
+            itemQuery.eq(OrderItem::getOrderId, order.getOrderId());
+            List<OrderItem> orderItems = orderItemService.list(itemQuery);
+            return convertToDTO(order, address, orderItems);
+        }).collect(Collectors.toList());
+
+        dtoPage.setRecords(dtoList);
+        return dtoPage;
+    }

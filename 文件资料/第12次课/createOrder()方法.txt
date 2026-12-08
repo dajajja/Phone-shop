@@ -1,0 +1,63 @@
+    @Override
+    @Transactional
+    public OrderDTO createOrder(Long userId, OrderCreateRequest request) {
+        // 1. 验证收货地址
+        Address address = addressService.getById(request.getAddressId());
+        if (address == null || !address.getUserId().equals(userId))
+            throw new BusinessException("收货地址不存在");
+        // 2. 验证商品并计算总金额
+        BigDecimal totalAmount = BigDecimal.ZERO;
+        List<OrderItem> orderItems = new ArrayList<>();
+        List<Long> cartItemIdsToRemove = new ArrayList<>();
+        for (OrderCreateRequest.OrderItemRequest itemRequest : request.getItems()) {
+            Product product = productService.getById(itemRequest.getProductId());
+            if (product == null) {
+                throw new BusinessException("商品不存在: " + itemRequest.getProductId());
+            }
+            if (product.getStock() < itemRequest.getQuantity()) {
+                throw new BusinessException("商品库存不足: " + product.getProductName());
+            }
+            if (!product.getStatus().equals((byte) 1)) {
+                throw new BusinessException("商品已下架: " + product.getProductName());
+            }
+            // 计算小计
+            BigDecimal subtotal = product.getPrice().multiply(BigDecimal.valueOf(itemRequest.getQuantity()));
+            totalAmount = totalAmount.add(subtotal);
+            // 创建订单项
+            OrderItem orderItem = new OrderItem();
+            orderItem.setProductId(product.getProductId());
+            orderItem.setProductName(product.getProductName());
+            orderItem.setProductPrice(product.getPrice());
+            orderItem.setQuantity(itemRequest.getQuantity());
+            orderItems.add(orderItem);
+            // 记录需要删除的购物车项
+            if (itemRequest.getCartItemId() != null) {
+                cartItemIdsToRemove.add(itemRequest.getCartItemId());
+            }
+        }
+        // 3. 生成订单号
+        String orderSn = generateOrderSn();
+        // 4. 创建订单
+        Order order = new Order();
+        order.setOrderSn(orderSn);
+        order.setUserId(userId);
+        order.setAddressId(request.getAddressId());
+        order.setTotalAmount(totalAmount);
+        order.setStatus("待付款");
+        order.setCreateTime(LocalDateTime.now());
+        orderMapper.insert(order);
+        // 5. 保存订单项并扣减库存
+        for (OrderItem orderItem : orderItems) {
+            orderItem.setOrderId(order.getOrderId());
+            orderItemService.save(orderItem);
+            // 扣减库存
+            productService.updateStock(orderItem.getProductId(), -orderItem.getQuantity());
+        }
+        // 6. 删除购物车中已下单的商品
+        if (!cartItemIdsToRemove.isEmpty()) {
+            for (Long cartItemId : cartItemIdsToRemove) {
+                cartService.removeFromCart(userId, cartItemId);
+            }
+        }
+        return convertToDTO(order, address, orderItems);
+    }

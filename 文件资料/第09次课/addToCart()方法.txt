@@ -1,0 +1,36 @@
+    private final IProductService productService;
+    @Override
+    @Transactional
+    public CartDTO addToCart(Long userId, CartRequest request) {
+        Product product = productService.getById(request.getProductId());
+        if (product == null) {throw new BusinessException("商品不存在");}
+        if (product.getStock() <= 0) {throw new BusinessException("商品库存不足");}
+        if (request.getQuantity() > product.getStock()) {throw new BusinessException("商品库存不足，当前库存：" + product.getStock());}
+        // 检查购物车是否已有该商品
+        QueryWrapper<Cart> queryWrapper = new QueryWrapper<>();
+        queryWrapper.eq("user_id", userId)
+                .eq("product_id", request.getProductId());
+        Cart existingCart = getOne(queryWrapper);
+        if (existingCart != null) {
+            // 更新数量
+            int newQuantity = existingCart.getQuantity() + request.getQuantity();
+            if (newQuantity > product.getStock()) {
+                throw new BusinessException("超过商品库存，当前库存：" + product.getStock());
+            }
+            existingCart.setQuantity(newQuantity);
+            existingCart.setUpdateTime(LocalDateTime.now());
+            updateById(existingCart);
+            return convertToDTO(existingCart, product);
+        } else {
+            // 新增购物车项
+            Cart cart = new Cart();
+            cart.setUserId(userId);
+            cart.setProductId(request.getProductId());
+            cart.setQuantity(request.getQuantity());
+            cart.setIsSelected(request.getIsSelected());
+            cart.setCreateTime(LocalDateTime.now());
+            cart.setUpdateTime(LocalDateTime.now());
+            save(cart);
+            return convertToDTO(cart, product);
+        }
+    }

@@ -1,0 +1,27 @@
+    private OrderDTO convertToDTO(Order order, Address address, List<OrderItem> orderItems) {
+        OrderDTO dto = new OrderDTO();
+        BeanUtils.copyProperties(order, dto);
+        // 设置地址信息
+        if (address != null) {
+            OrderDTO.AddressDTO addressDTO = new OrderDTO.AddressDTO();
+            addressDTO.setRecipientName(address.getRecipientName());
+            addressDTO.setPhone(address.getPhone());
+            addressDTO.setDetailAddress(address.getDetailAddress());
+            dto.setAddress(addressDTO);
+        }
+        // 设置订单项信息
+        if (orderItems != null) {
+            List<OrderDTO.OrderItemDTO> itemDTOs = orderItems.stream().map(item -> {
+                OrderDTO.OrderItemDTO itemDTO = new OrderDTO.OrderItemDTO();
+                BeanUtils.copyProperties(item, itemDTO);
+                // 获取商品图片
+                Product product = productService.getById(item.getProductId());
+                if (product != null) {
+                    itemDTO.setImageUrl(product.getImageUrl());
+                }
+                return itemDTO;
+            }).collect(Collectors.toList());
+            dto.setItems(itemDTOs);
+        }
+        return dto;
+    }
