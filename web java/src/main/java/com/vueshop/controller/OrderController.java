@@ -1,67 +1,113 @@
 package com.vueshop.controller;
 
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.vueshop.common.Result;
-import com.vueshop.dto.OrderCreateDTO;
-import com.vueshop.security.SecurityUtils;
-import com.vueshop.service.OrderService;
-import com.vueshop.vo.OrderVO;
+import com.vueshop.dto.OrderCreateRequest;
+import com.vueshop.dto.OrderDTO;
+import com.vueshop.entity.Order;
+import com.vueshop.entity.User;
+import com.vueshop.service.IOrderService;
+import com.vueshop.service.UserService;
 import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
-import java.util.List;
-
 @RestController
 @RequestMapping("/order")
+@RequiredArgsConstructor
 public class OrderController {
 
-    private final OrderService orderService;
+    private final IOrderService orderService;
+    private final UserService userService;
 
-    public OrderController(OrderService orderService) {
-        this.orderService = orderService;
-    }
-
-    @PostMapping
-    public Result<OrderVO> create(@Valid @RequestBody OrderCreateDTO dto) {
-        return Result.success(orderService.create(SecurityUtils.currentUserId(), dto));
-    }
-
-    @GetMapping
-    public Result<List<OrderVO>> list(@RequestParam(required = false) String status) {
-        Long userId = SecurityUtils.currentUserId();
-        if (status == null || status.isBlank()) {
-            return Result.success(orderService.list(userId));
+    private Long getCurrentUserId() {
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        String username = authentication.getName();
+        User user = userService.getOne(new QueryWrapper<User>().eq("username", username));
+        if (user == null) {
+            throw new RuntimeException("用户不存在");
         }
-        return Result.success(orderService.listByStatus(userId, status));
+        return user.getUserId();
     }
 
-    @GetMapping("/{id}")
-    public Result<OrderVO> detail(@PathVariable Long id) {
-        return Result.success(orderService.detail(SecurityUtils.currentUserId(), id));
+    @PostMapping("/create")
+    public Result<OrderDTO> createOrder(@Valid @RequestBody OrderCreateRequest request) {
+        try {
+            Long userId = getCurrentUserId();
+            OrderDTO order = orderService.createOrder(userId, request);
+            return Result.success(order);
+        } catch (Exception e) {
+            return Result.error("创建订单失败: " + e.getMessage());
+        }
     }
 
-    @PostMapping("/{id}/pay")
-    public Result<OrderVO> pay(@PathVariable Long id) {
-        return Result.success(orderService.pay(SecurityUtils.currentUserId(), id));
+    @PostMapping("/buyNow")
+    public Result<OrderDTO> buyNow(@Valid @RequestBody OrderCreateRequest request) {
+        try {
+            Long userId = getCurrentUserId();
+            OrderDTO order = orderService.buyNow(userId, request);
+            return Result.success(order);
+        } catch (Exception e) {
+            return Result.error("立即购买失败: " + e.getMessage());
+        }
     }
 
-    @PostMapping("/{id}/ship")
-    public Result<OrderVO> ship(@PathVariable Long id) {
-        return Result.success(orderService.ship(SecurityUtils.currentUserId(), id));
+    @GetMapping("/detail/{orderId}")
+    public Result<OrderDTO> getOrderDetail(@PathVariable Long orderId) {
+        try {
+            Long userId = getCurrentUserId();
+            OrderDTO order = orderService.getOrderDetail(orderId, userId);
+            return Result.success(order);
+        } catch (Exception e) {
+            return Result.error("获取订单详情失败: " + e.getMessage());
+        }
     }
 
-    @PostMapping("/{id}/complete")
-    public Result<OrderVO> complete(@PathVariable Long id) {
-        return Result.success(orderService.complete(SecurityUtils.currentUserId(), id));
+    @GetMapping("/list")
+    public Result<Page<OrderDTO>> getOrderList(
+            @RequestParam(defaultValue = "1") Integer page,
+            @RequestParam(defaultValue = "10") Integer size,
+            @RequestParam(required = false) String status) {
+        try {
+            Long userId = getCurrentUserId();
+            Page<Order> pageParam = new Page<>(page, size);
+            Page<OrderDTO> orders = orderService.getUserOrders(pageParam, userId, status);
+            return Result.success(orders);
+        } catch (Exception e) {
+            return Result.error("获取订单列表失败: " + e.getMessage());
+        }
     }
 
-    @PostMapping("/{id}/cancel")
-    public Result<OrderVO> cancel(@PathVariable Long id) {
-        return Result.success(orderService.cancel(SecurityUtils.currentUserId(), id));
+    @PutMapping("/cancel/{orderId}")
+    public Result<Boolean> cancelOrder(@PathVariable Long orderId) {
+        try {
+            Long userId = getCurrentUserId();
+            boolean result = orderService.cancelOrder(orderId, userId);
+            return Result.success(result);
+        } catch (Exception e) {
+            return Result.error("取消订单失败: " + e.getMessage());
+        }
+    }
+
+    @DeleteMapping("/delete/{orderId}")
+    public Result<Boolean> deleteOrder(@PathVariable Long orderId) {
+        try {
+            Long userId = getCurrentUserId();
+            boolean result = orderService.deleteOrder(orderId, userId);
+            return Result.success(result);
+        } catch (Exception e) {
+            return Result.error("删除订单失败: " + e.getMessage());
+        }
     }
 }

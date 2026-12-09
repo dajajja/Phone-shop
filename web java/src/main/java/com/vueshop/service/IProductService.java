@@ -34,4 +34,9 @@ public interface IProductService extends IService<Product> {
      * 更新商品
      */
     ProductDTO updateProduct(ProductUpdateRequest request);
+
+    /**
+     * 更新商品库存
+     */
+    boolean updateStock(Long productId, Integer changeAmount);
 }

@@ -39,3 +39,8 @@ INSERT INTO `product` (`product_name`, `description`, `price`, `stock`, `categor
   ('原装钢化膜', '高透防刮钢化膜', 49.00, 300, 5, 1),
   ('原装音乐耳机', 'XE680 线控耳机', 129.00, 150, 6, 1),
   ('乐心手环', '心率监测智能手环', 199.00, 80, 7, 1);
+
+-- 收货地址（下单测试用，需先注册用户 laixihong；也可改为自己的 user_id）
+INSERT INTO `address` (`user_id`, `recipient_name`, `phone`, `detail_address`, `is_default`)
+SELECT `user_id`, '赖锡鸿', `phone`, '广东省广州市天河区某某路1号', 1
+FROM `user` WHERE `username` = 'laixihong';

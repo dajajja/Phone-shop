@@ -1,221 +1,233 @@
 package com.vueshop.service.impl;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
-import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.vueshop.common.BusinessException;
-import com.vueshop.dto.CartDTO;
-import com.vueshop.dto.OrderCreateDTO;
+import com.vueshop.dto.OrderCreateRequest;
+import com.vueshop.dto.OrderDTO;
 import com.vueshop.entity.Address;
 import com.vueshop.entity.Order;
 import com.vueshop.entity.OrderItem;
 import com.vueshop.entity.Product;
-import com.vueshop.enums.OrderStatus;
-import com.vueshop.mapper.AddressMapper;
-import com.vueshop.mapper.OrderItemMapper;
 import com.vueshop.mapper.OrderMapper;
-import com.vueshop.mapper.ProductMapper;
+import com.vueshop.service.AddressService;
 import com.vueshop.service.ICartService;
-import com.vueshop.service.OrderService;
-import com.vueshop.vo.OrderItemVO;
-import com.vueshop.vo.OrderVO;
+import com.vueshop.service.IOrderItemService;
+import com.vueshop.service.IOrderService;
+import com.vueshop.service.IProductService;
+import lombok.RequiredArgsConstructor;
+import org.springframework.beans.BeanUtils;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
-import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
 import java.util.List;
-import java.util.concurrent.ThreadLocalRandom;
+import java.util.UUID;
 import java.util.stream.Collectors;
 
 @Service
-public class OrderServiceImpl implements OrderService {
+@RequiredArgsConstructor
+public class OrderServiceImpl extends ServiceImpl<OrderMapper, Order> implements IOrderService {
 
     private final OrderMapper orderMapper;
-    private final OrderItemMapper orderItemMapper;
-    private final AddressMapper addressMapper;
-    private final ProductMapper productMapper;
+    private final IOrderItemService orderItemService;
+    private final IProductService productService;
+    private final AddressService addressService;
     private final ICartService cartService;
 
-    public OrderServiceImpl(OrderMapper orderMapper,
-                            OrderItemMapper orderItemMapper,
-                            AddressMapper addressMapper,
-                            ProductMapper productMapper,
-                            ICartService cartService) {
-        this.orderMapper = orderMapper;
-        this.orderItemMapper = orderItemMapper;
-        this.addressMapper = addressMapper;
-        this.productMapper = productMapper;
-        this.cartService = cartService;
-    }
-
     @Override
-    @Transactional(rollbackFor = Exception.class)
-    public OrderVO create(Long userId, OrderCreateDTO dto) {
-        Address address = addressMapper.selectById(dto.getAddressId());
-        if (address == null || !address.getUserId().equals(userId)) {
+    @Transactional
+    public OrderDTO createOrder(Long userId, OrderCreateRequest request) {
+        // 1. 验证收货地址
+        Address address = addressService.getById(request.getAddressId());
+        if (address == null || !address.getUserId().equals(userId))
             throw new BusinessException("收货地址不存在");
-        }
-
-        List<CartDTO> selected = cartService.getCartList(userId).stream()
-                .filter(item -> Boolean.TRUE.equals(item.getIsSelected()))
-                .collect(Collectors.toList());
-        if (selected.isEmpty()) {
-            throw new BusinessException("请先选择要结算的商品");
-        }
-
-        BigDecimal total = BigDecimal.ZERO;
-        for (CartDTO item : selected) {
-            total = total.add(item.getSubtotal());
-        }
-
-        // 校验并扣减库存
-        for (CartDTO item : selected) {
-            int affected = productMapper.update(null, new LambdaUpdateWrapper<Product>()
-                    .eq(Product::getProductId, item.getProductId())
-                    .eq(Product::getStatus, 1)
-                    .ge(Product::getStock, item.getQuantity())
-                    .setSql("stock = stock - " + item.getQuantity()));
-            if (affected <= 0) {
-                throw new BusinessException("商品库存不足：" + item.getProductName());
+        // 2. 验证商品并计算总金额
+        BigDecimal totalAmount = BigDecimal.ZERO;
+        List<OrderItem> orderItems = new ArrayList<>();
+        List<Long> cartItemIdsToRemove = new ArrayList<>();
+        for (OrderCreateRequest.OrderItemRequest itemRequest : request.getItems()) {
+            Product product = productService.getById(itemRequest.getProductId());
+            if (product == null) {
+                throw new BusinessException("商品不存在: " + itemRequest.getProductId());
+            }
+            if (product.getStock() < itemRequest.getQuantity()) {
+                throw new BusinessException("商品库存不足: " + product.getProductName());
+            }
+            if (!product.getStatus().equals((byte) 1)) {
+                throw new BusinessException("商品已下架: " + product.getProductName());
+            }
+            // 计算小计
+            BigDecimal subtotal = product.getPrice().multiply(BigDecimal.valueOf(itemRequest.getQuantity()));
+            totalAmount = totalAmount.add(subtotal);
+            // 创建订单项
+            OrderItem orderItem = new OrderItem();
+            orderItem.setProductId(product.getProductId());
+            orderItem.setProductName(product.getProductName());
+            orderItem.setProductPrice(product.getPrice());
+            orderItem.setQuantity(itemRequest.getQuantity());
+            orderItems.add(orderItem);
+            // 记录需要删除的购物车项
+            if (itemRequest.getCartItemId() != null) {
+                cartItemIdsToRemove.add(itemRequest.getCartItemId());
             }
         }
-
+        // 3. 生成订单号
+        String orderSn = generateOrderSn();
+        // 4. 创建订单
         Order order = new Order();
-        order.setOrderSn(generateOrderSn());
+        order.setOrderSn(orderSn);
         order.setUserId(userId);
-        order.setAddressId(dto.getAddressId());
-        order.setTotalAmount(total);
-        order.setStatus(OrderStatus.PENDING_PAYMENT.name());
-        order.setRemark(dto.getRemark());
+        order.setAddressId(request.getAddressId());
+        order.setTotalAmount(totalAmount);
+        order.setStatus("待付款");
         order.setCreateTime(LocalDateTime.now());
         orderMapper.insert(order);
-
-        for (CartDTO item : selected) {
-            OrderItem orderItem = new OrderItem();
+        // 5. 保存订单项并扣减库存
+        for (OrderItem orderItem : orderItems) {
             orderItem.setOrderId(order.getOrderId());
-            orderItem.setProductId(item.getProductId());
-            orderItem.setProductName(item.getProductName());
-            orderItem.setProductPrice(item.getPrice());
-            orderItem.setQuantity(item.getQuantity());
-            orderItemMapper.insert(orderItem);
+            orderItemService.save(orderItem);
+            // 扣减库存
+            productService.updateStock(orderItem.getProductId(), -orderItem.getQuantity());
         }
-
-        // 下单后移除已结算的购物车项
-        for (CartDTO item : selected) {
-            cartService.removeFromCart(userId, item.getCartItemId());
+        // 6. 删除购物车中已下单的商品
+        if (!cartItemIdsToRemove.isEmpty()) {
+            for (Long cartItemId : cartItemIdsToRemove) {
+                cartService.removeFromCart(userId, cartItemId);
+            }
         }
-        return toVO(order);
+        return convertToDTO(order, address, orderItems);
     }
 
-    @Override
-    public OrderVO pay(Long userId, Long orderId) {
-        Order order = getOwnedOrder(userId, orderId);
-        transition(order, OrderStatus.PAID);
-        return toVO(order);
-    }
-
-    @Override
-    public OrderVO ship(Long userId, Long orderId) {
-        Order order = getOwnedOrder(userId, orderId);
-        transition(order, OrderStatus.SHIPPED);
-        return toVO(order);
-    }
-
-    @Override
-    public OrderVO complete(Long userId, Long orderId) {
-        Order order = getOwnedOrder(userId, orderId);
-        transition(order, OrderStatus.COMPLETED);
-        return toVO(order);
-    }
-
-    @Override
-    @Transactional(rollbackFor = Exception.class)
-    public OrderVO cancel(Long userId, Long orderId) {
-        Order order = getOwnedOrder(userId, orderId);
-        OrderStatus current = OrderStatus.valueOf(order.getStatus());
-        if (current != OrderStatus.PENDING_PAYMENT && current != OrderStatus.PAID) {
-            throw new BusinessException("当前状态不可取消");
+    private OrderDTO convertToDTO(Order order, Address address, List<OrderItem> orderItems) {
+        OrderDTO dto = new OrderDTO();
+        BeanUtils.copyProperties(order, dto);
+        // 设置地址信息
+        if (address != null) {
+            OrderDTO.AddressDTO addressDTO = new OrderDTO.AddressDTO();
+            addressDTO.setRecipientName(address.getRecipientName());
+            addressDTO.setPhone(address.getPhone());
+            addressDTO.setDetailAddress(address.getDetailAddress());
+            dto.setAddress(addressDTO);
         }
-        order.setStatus(OrderStatus.CANCELLED.name());
-        orderMapper.updateById(order);
-
-        // 恢复库存
-        List<OrderItem> items = orderItemMapper.selectList(new LambdaQueryWrapper<OrderItem>()
-                .eq(OrderItem::getOrderId, orderId));
-        for (OrderItem item : items) {
-            productMapper.update(null, new LambdaUpdateWrapper<Product>()
-                    .eq(Product::getProductId, item.getProductId())
-                    .setSql("stock = stock + " + item.getQuantity()));
+        // 设置订单项信息
+        if (orderItems != null) {
+            List<OrderDTO.OrderItemDTO> itemDTOs = orderItems.stream().map(item -> {
+                OrderDTO.OrderItemDTO itemDTO = new OrderDTO.OrderItemDTO();
+                BeanUtils.copyProperties(item, itemDTO);
+                // 获取商品图片
+                Product product = productService.getById(item.getProductId());
+                if (product != null) {
+                    itemDTO.setImageUrl(product.getImageUrl());
+                }
+                return itemDTO;
+            }).collect(Collectors.toList());
+            dto.setItems(itemDTOs);
         }
-        return toVO(order);
+        return dto;
+    }
+
+    private String generateOrderSn() {
+        return "0" + System.currentTimeMillis() + UUID.randomUUID().toString().substring(0, 8).toUpperCase();
     }
 
     @Override
-    public OrderVO detail(Long userId, Long orderId) {
-        return toVO(getOwnedOrder(userId, orderId));
-    }
-
-    @Override
-    public List<OrderVO> list(Long userId) {
-        List<Order> orders = orderMapper.selectList(new LambdaQueryWrapper<Order>()
-                .eq(Order::getUserId, userId)
-                .orderByDesc(Order::getCreateTime));
-        return orders.stream().map(this::toVO).collect(Collectors.toList());
-    }
-
-    @Override
-    public List<OrderVO> listByStatus(Long userId, String status) {
-        List<Order> orders = orderMapper.selectList(new LambdaQueryWrapper<Order>()
-                .eq(Order::getUserId, userId)
-                .eq(Order::getStatus, status)
-                .orderByDesc(Order::getCreateTime));
-        return orders.stream().map(this::toVO).collect(Collectors.toList());
-    }
-
-    private void transition(Order order, OrderStatus target) {
-        OrderStatus current = OrderStatus.valueOf(order.getStatus());
-        if (!target.canTransitFrom(current)) {
-            throw new BusinessException("订单状态不允许该操作");
-        }
-        order.setStatus(target.name());
-        orderMapper.updateById(order);
-    }
-
-    private Order getOwnedOrder(Long userId, Long orderId) {
+    public OrderDTO getOrderDetail(Long orderId, Long userId) {
         Order order = orderMapper.selectById(orderId);
         if (order == null || !order.getUserId().equals(userId)) {
             throw new BusinessException("订单不存在");
         }
-        return order;
+        Address address = addressService.getById(order.getAddressId());
+        LambdaQueryWrapper<OrderItem> queryWrapper = new LambdaQueryWrapper<>();
+        queryWrapper.eq(OrderItem::getOrderId, orderId);
+        List<OrderItem> orderItems = orderItemService.list(queryWrapper);
+        return convertToDTO(order, address, orderItems);
     }
 
-    private OrderVO toVO(Order order) {
-        List<OrderItem> items = orderItemMapper.selectList(new LambdaQueryWrapper<OrderItem>()
-                .eq(OrderItem::getOrderId, order.getOrderId()));
+    @Override
+    public Page<OrderDTO> getUserOrders(Page<Order> page, Long userId, String status) {
+        LambdaQueryWrapper<Order> queryWrapper = new LambdaQueryWrapper<>();
+        queryWrapper.eq(Order::getUserId, userId);
+        if (status != null && !status.isEmpty()) {
+            queryWrapper.eq(Order::getStatus, status);
+        }
+        queryWrapper.orderByDesc(Order::getCreateTime);
+        Page<Order> orderPage = orderMapper.selectPage(page, queryWrapper);
+        Page<OrderDTO> dtoPage = new Page<>();
+        BeanUtils.copyProperties(orderPage, dtoPage);
+        List<OrderDTO> dtoList = orderPage.getRecords().stream().map(order -> {
+            Address address = addressService.getById(order.getAddressId());
+            LambdaQueryWrapper<OrderItem> itemQuery = new LambdaQueryWrapper<>();
+            itemQuery.eq(OrderItem::getOrderId, order.getOrderId());
+            List<OrderItem> orderItems = orderItemService.list(itemQuery);
+            return convertToDTO(order, address, orderItems);
+        }).collect(Collectors.toList());
 
-        List<OrderItemVO> itemVOs = items.stream().map(i -> OrderItemVO.builder()
-                .orderItemId(i.getOrderItemId())
-                .productId(i.getProductId())
-                .productName(i.getProductName())
-                .productPrice(i.getProductPrice())
-                .quantity(i.getQuantity())
-                .build()).collect(Collectors.toList());
-
-        return OrderVO.builder()
-                .orderId(order.getOrderId())
-                .orderSn(order.getOrderSn())
-                .addressId(order.getAddressId())
-                .totalAmount(order.getTotalAmount())
-                .status(order.getStatus())
-                .remark(order.getRemark())
-                .createTime(order.getCreateTime())
-                .items(itemVOs)
-                .build();
+        dtoPage.setRecords(dtoList);
+        return dtoPage;
     }
 
-    private String generateOrderSn() {
-        return LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyyMMddHHmmssSSS"))
-                + String.format("%04d", ThreadLocalRandom.current().nextInt(10000));
+    @Override
+    @Transactional
+    public boolean cancelOrder(Long orderId, Long userId) {
+        Order order = orderMapper.selectById(orderId);
+        if (order == null || !order.getUserId().equals(userId)) {
+            throw new BusinessException("订单不存在");
+        }
+        if (!"待付款".equals(order.getStatus())) {
+            throw new BusinessException("只有待付款订单可以取消");
+        }
+        // 恢复库存
+        LambdaQueryWrapper<OrderItem> queryWrapper = new LambdaQueryWrapper<>();
+        queryWrapper.eq(OrderItem::getOrderId, orderId);
+        List<OrderItem> orderItems = orderItemService.list(queryWrapper);
+        for (OrderItem item : orderItems) {
+            productService.updateStock(item.getProductId(), item.getQuantity());
+        }
+        // 更新订单状态
+        order.setStatus("已取消");
+        return orderMapper.updateById(order) > 0;
+    }
+
+    @Override
+    @Transactional
+    public boolean deleteOrder(Long orderId, Long userId) {
+        try {
+            Order order = orderMapper.selectById(orderId);
+            if (order == null || !order.getUserId().equals(userId)) {
+                throw new BusinessException("订单不存在");
+            }
+            // 只有已取消或已完成订单可以删除
+            if (!"已取消".equals(order.getStatus()) && !"已完成".equals(order.getStatus())) {
+                throw new BusinessException("只能删除已取消或已完成的订单");
+            }
+            // 先删除关联的订单项
+            LambdaQueryWrapper<OrderItem> queryWrapper = new LambdaQueryWrapper<>();
+            queryWrapper.eq(OrderItem::getOrderId, orderId);
+            boolean removedItems = orderItemService.remove(queryWrapper);
+            System.out.println("删除订单项结果: " + removedItems + ", 订单ID: " + orderId);
+            // 再删除订单
+            boolean removedOrder = orderMapper.deleteById(orderId) > 0;
+            System.out.println("删除订单结果: " + removedOrder + ", 订单ID: " + orderId);
+            return removedOrder;
+        } catch (Exception e) {
+            System.err.println("删除订单异常: " + e.getMessage());
+            throw new BusinessException("删除订单失败: " + e.getMessage());
+        }
+    }
+
+    @Override
+    @Transactional
+    public OrderDTO buyNow(Long userId, OrderCreateRequest request) {
+        // 立即购买逻辑与创建订单类似，但不处理购物车
+        if (request.getItems() == null || request.getItems().size() != 1) {
+            throw new BusinessException("立即购买只能购买一件商品");
+        }
+        // 清除购物车相关ID
+        request.getItems().forEach(item -> item.setCartItemId(null));
+        return createOrder(userId, request);
     }
 }

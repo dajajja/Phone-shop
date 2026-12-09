@@ -20,7 +20,7 @@
 - 商品展示：分页查询 / 分类过滤 / 关键词搜索 / 详情
 - 商品分类：分类树
 - 购物车：增删改查，Redis Hash 为主存储 + 同步落库 MySQL（Redis 不可用自动降级）
-- 订单：创建 / 支付 / 发货 / 完成 / 取消，事务 + 状态机
+- 订单：购物车下单 / 立即购买 / 详情 / 列表 / 取消 / 删除，事务扣减与恢复库存
 - 收货地址：增删改查 + 默认地址
 
 ## 目录结构
@@ -115,18 +115,18 @@ mvn spring-boot:run
 
 | 方法 | 地址 | 说明 |
 | --- | --- | --- |
-| POST | /order | 从已选中购物车创建订单，body: `{addressId, remark?}` |
-| GET | /order?status= | 订单列表（可按状态过滤） |
-| GET | /order/{id} | 详情 |
-| POST | /order/{id}/pay | 支付（PENDING_PAYMENT -> PAID） |
-| POST | /order/{id}/ship | 发货（PAID -> SHIPPED） |
-| POST | /order/{id}/complete | 完成（SHIPPED -> COMPLETED） |
-| POST | /order/{id}/cancel | 取消（恢复库存） |
+| POST | /order/create | 购物车下单，body: `{addressId, remark?, items:[{productId, quantity, cartItemId?}]}` |
+| POST | /order/buyNow | 立即购买（仅一件商品，不经过购物车），body 同创建订单 |
+| GET | /order/detail/{orderId} | 订单详情 |
+| GET | /order/list?page=1&size=10&status= | 订单列表（状态可选：待付款/已支付/已发货/已完成/已取消） |
+| PUT | /order/cancel/{orderId} | 取消待付款订单并恢复库存 |
+| DELETE | /order/delete/{orderId} | 删除已取消或已完成订单 |
 
 ## 关键设计说明
 
 - **购物车**：Redis Hash `cart:{userId}`（field=productId，value=JSON），读写 Redis，写操作同步落库 MySQL；Redis 不可用或为空时自动从 MySQL 重建，保证数据不丢失。
-- **订单状态机**：见 `com.vueshop.enums.OrderStatus`，非法流转抛业务异常。
-- **库存**：下单时用 `stock = stock - N` 条件更新 + 库存充足校验，取消订单恢复库存。
+- **订单状态**：使用中文字符串 `待付款` / `已支付` / `已发货` / `已完成` / `已取消`，与 `orders.status` 枚举一致。
+- **库存**：`IProductService.updateStock(productId, changeAmount)` 统一处理，下单传负数扣减，取消订单传正数恢复；库存不足抛业务异常。
+- **事务**：`createOrder`、`cancelOrder`、`deleteOrder` 均标注 `@Transactional`，订单、订单项、库存和购物车操作同事务提交或回滚。
 - **密码**：BCrypt 加密存储。
 - **相对课件原始 SQL 的修正**：`order_item` 外键由指向不存在的 `order` 表改为 `orders`；`orders` 表新增 `remark` 字段保存订单留言。

@@ -26,7 +26,7 @@ public class Order {
 
     private BigDecimal totalAmount;
 
-    /** 订单状态：PENDING_PAYMENT / PAID / SHIPPED / COMPLETED / CANCELLED */
+    /** 订单状态：待付款 / 已支付 / 已发货 / 已完成 / 已取消 */
     private String status;
 
     /** 订单留言（扩展字段） */

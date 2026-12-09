@@ -4,6 +4,7 @@ import com.alibaba.fastjson.JSON;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.vueshop.common.BusinessException;
 import com.vueshop.dto.ProductAddRequest;
 import com.vueshop.dto.ProductDTO;
 import com.vueshop.dto.ProductQuery;
@@ -181,6 +182,21 @@ public class ProductServiceImpl extends ServiceImpl<ProductMapper, Product> impl
         productMapper.updateById(existingProduct);
         // 转换为DTO返回
         return convertToDTO(existingProduct);
+    }
+
+    @Override
+    public boolean updateStock(Long productId, Integer changeAmount) {
+        Product product = productMapper.selectById(productId);
+        if (product == null) {
+            throw new BusinessException("商品不存在");
+        }
+        int newStock = product.getStock() + changeAmount;
+        if (newStock < 0) {
+            throw new BusinessException("商品库存不足");
+        }
+        product.setStock(newStock);
+        product.setUpdateTime(LocalDateTime.now());
+        return productMapper.updateById(product) > 0;
     }
 
     /**

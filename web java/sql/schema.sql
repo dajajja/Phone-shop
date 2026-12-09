@@ -90,8 +90,8 @@ CREATE TABLE IF NOT EXISTS `orders` (
   `user_id`      BIGINT UNSIGNED   NOT NULL COMMENT '用户ID',
   `address_id`   BIGINT UNSIGNED   NOT NULL COMMENT '收货地址ID',
   `total_amount` DECIMAL(10,2) UNSIGNED NOT NULL COMMENT '订单总金额',
-  `status`       ENUM('PENDING_PAYMENT','PAID','SHIPPED','COMPLETED','CANCELLED')
-                 NOT NULL DEFAULT 'PENDING_PAYMENT' COMMENT '订单状态',
+  `status`       ENUM('待付款','已支付','已发货','已完成','已取消')
+                 NOT NULL DEFAULT '待付款' COMMENT '订单状态',
   `remark`       VARCHAR(255)      DEFAULT NULL COMMENT '订单留言',
   `create_time`  DATETIME          NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
   PRIMARY KEY (`order_id`),
